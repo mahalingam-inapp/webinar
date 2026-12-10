@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Service Automation walkthrough</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400..800&display=swap">
+<style>
+  @font-face { font-family: 'Nunito Sans'; src: url(../fonts/nunito-sans.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+  :root { color-scheme: light; --red: #B70D1A; --ink: #1A1A1A; }
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; background: #F3E8E8; color: var(--ink); font-family: 'Nunito Sans', system-ui, sans-serif; }
+  #wrap { height: 100%; display: flex; flex-direction: column; }
+  #view { flex: 1; min-height: 0; position: relative; }
+  #shot { position: absolute; overflow: hidden; } #shot img { width: 100%; height: 100%; display: block; }
+  #hot { position: absolute; border: 3px solid var(--red); border-radius: 10px; background: rgba(183,13,26,.08); cursor: pointer; padding: 0; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(183,13,26,.2); } }
+  #cap { flex: none; display: flex; align-items: center; gap: 20px; padding: 14px 22px; background: #fff; border-top: 1px solid #E3D6D6; }
+  #txt { flex: 1; min-width: 0; } #txt b { display: block; font-size: clamp(17px, 1.6vw, 24px); } #txt span { display: block; font-size: clamp(14px, 1.15vw, 18px); color: #584B4E; margin-top: 3px; }
+  #cap button { flex: none; height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid #CDBDBD; background: #fff; font: 600 16px 'Nunito Sans', sans-serif; color: var(--ink); cursor: pointer; }
+  #cap #next { background: var(--red); border-color: var(--red); color: #fff; } #cap button:disabled { opacity: .4; cursor: default; }
+  #count { flex: none; font-size: 14px; color: #595353; white-space: nowrap; }
+  .phone #shot { cursor: pointer; overflow: visible; } .phone #img { border-radius: 30px; outline: 12px solid #1A1A1A; }
+  .single #prev, .single #count { display: none; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  @media (max-width: 640px) { #cap { flex-wrap: wrap; gap: 10px; } #txt { flex-basis: 100%; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="view"><div id="shot"><img id="img" alt=""><button id="hot" aria-label="Continue"></button></div></div>
+<div id="cap"><div id="txt" aria-live="polite"><b id="t"></b><span id="s"></span></div><span id="count"></span><button id="prev">Back</button><button id="next">Next</button></div></div>
+<script src="steps.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), name = Object.hasOwn(STEPS, location.hash.slice(1)) ? location.hash.slice(1) : 'dispatch', phone = name === 'phone', steps = STEPS[name];
+  const ratio = phone ? 390 / 800 : 16 / 9; let i = 0;
+  document.body.classList.toggle('phone', phone); document.body.classList.toggle('single', steps.length === 1);
+  steps.forEach(s => { new Image().src = s.img; });
+  function size() { const w = $('view').clientWidth, h = $('view').clientHeight; let W = w, H = w / ratio; if (H > h) { H = h; W = h * ratio; } if (phone) { H = h - 56; W = H * ratio; } $('shot').style.cssText = `width:${W}px;height:${H}px;left:${(w - W) / 2}px;top:${(h - H) / 2}px`; }
+  function draw() {
+    const s = steps[i]; $('img').src = s.img; $('img').alt = s.alt || s.t; $('t').textContent = s.t; $('s').textContent = s.s; $('count').textContent = `${i + 1} of ${steps.length}`;
+    $('hot').style.display = s.hot ? 'block' : 'none'; if (s.hot) ['left', 'top', 'width', 'height'].forEach((k, n) => $('hot').style[k] = s.hot[n] + '%');
+    $('prev').disabled = i === 0; $('next').textContent = i === steps.length - 1 ? 'Back to the slide' : 'Next';
+    parent.postMessage({ demoStep: i, of: steps.length }, '*');
+  }
+  const next = () => { if (i === steps.length - 1) return parent.postMessage({ demoDone: true }, '*'); i++; draw(); }, prev = () => { i = Math.max(0, i - 1); draw(); };
+  $('next').onclick = next; $('prev').onclick = prev; $('hot').onclick = e => { e.stopPropagation(); next(); }; if (phone) $('shot').onclick = next;
+  addEventListener('message', e => {
+    if (e.source !== parent) return; const d = e.data || {};
+    if (d.demo === 'next') next(); if (d.demo === 'prev') prev();
+  });
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.closest('button'))) return; if (/^(Arrow(Left|Right)|Page(Up|Down)|Escape|Home|End| |d|f)$/.test(e.key)) { e.preventDefault(); parent.postMessage({ key: e.key }, '*'); } });
+  addEventListener('hashchange', () => location.reload()); addEventListener('resize', size); new ResizeObserver(size).observe($('view')); size(); draw();
+}
+</script>
+</body>
+</html>

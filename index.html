@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundry webinar stage</title>
+<meta name="claude:search" content="Full-screen webinar presentation for InApp Foundry. Slides fill the screen, buttons on the slides open product walkthroughs and samples over them, and a strip along the bottom shows which section is on. Moves with arrow keys or a separate presenter remote with notes and a timer. Slide deck, presentation display, webinar stage.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400..800&display=swap">
+<style>
+  @font-face { font-family: 'Nunito Sans'; src: url(fonts/nunito-sans.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+  :root { color-scheme: light; --red: #B70D1A; --ink: #1A1A1A; --mute: #595353; --line: #E3D6D6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: 'Nunito Sans', system-ui, sans-serif; color: var(--ink); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  #stage { width: 100%; height: 100vh; height: 100dvh; background: #F3E8E8; display: flex; overflow: hidden; }
+
+.h-resizer:hover { background: rgba(183,13,26,.12); }
+  .h-resizer { position: absolute; left: 0; width: 100%; height: 11px; cursor: row-resize; z-index: 20; touch-action: none; }
+
+  #right-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; position: relative; container-type: inline-size; }
+  #top { flex: none; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 1.7em; }
+  #c-home { padding: .2em 0; border: 0; background: transparent; }
+  #top img { height: 2.2em; width: auto; display: block; }
+  #slide-outer { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #F3E8E8; }
+  #slide { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; box-shadow: 0 24px 70px rgba(59,53,53,.16); }
+  #track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #CDBDBD; }
+  #fill { height: 100%; width: 0; background: #E02020; }
+
+  #foot { flex: none; background: #fff; border-top: 1px solid var(--line); padding: .7em 1.4em; display: flex; flex-direction: column; justify-content: center; gap: .5em; overflow: hidden; }
+  #foot .eyebrow { font-size: .78em; font-weight: 600; color: var(--red); }
+  #path { display: flex; align-items: stretch; gap: .35em; }
+  .chip { flex: 1 1 0; min-width: 0; border: 1px solid var(--line); background: #FFFFFF; color: var(--ink); border-radius: 0; padding: .5em .6em; display: flex; align-items: center; gap: .5em; text-align: left; }
+  .chip .n { flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: #F3E8E8; color: var(--ink); font-size: .74em; font-weight: 700; display: grid; place-items: center; }
+  .chip .t { font-size: .84em; font-weight: 600; line-height: 1.2; }
+  .chip.done .n { background: var(--ink); color: #fff; }
+  .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .chip.on .n { background: #fff; color: var(--red); }
+  @container (max-width: 1080px) { .chip { flex: 0 0 auto; } .chip:not(.on) .t { display: none; } .chip.on { flex: 1 1 auto; } }
+
+  .nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 30; width: 56px; height: 96px; padding: 0; border: 0; background: transparent; color: var(--red); display: grid; place-items: center; }
+  .nav svg { width: 34px; height: 34px; } .nav:hover { background: var(--red); color: #fff; } .nav:disabled { visibility: hidden; } #c-prev { left: 8px; } #c-next { right: 8px; }
+  @container (max-width: 700px) { .nav { top: auto; bottom: 12px; translate: none; height: 56px; } }
+  #c-full { width: 44px; height: 44px; max-height: 100%; padding: 0; border: 0; background: transparent; color: var(--red); display: grid; place-items: center; } #c-full svg { width: 26px; height: 26px; } #c-full:hover { background: var(--red); color: #fff; } #c-full[hidden] { display: none; }
+
+  @container (max-width: 560px) { #foot { padding-inline: 10px; } #path { gap: 3px; } .chip { padding: .4em .35em; } .chip.on .t { white-space: nowrap; font-size: .78em; } }
+  .cover { position: fixed; inset: 0; z-index: 90; background: rgba(23,17,15,.9); display: none; padding: 2.5vh 2.5vw; }
+  .cover.open { display: block; }
+  .window { height: 100%; background: #fff; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { flex: none; height: 56px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 22px; font-weight: 600; }
+  .bar button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--red); color: #fff; font-size: 22px; line-height: 1; }
+  .window iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <main id="right-col">
+    <div id="top"><button id="c-home" aria-label="InApp: go to the first slide" title="First slide"><img src="images/inapp-logo.png" alt=""></button><button id="c-full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+    <div id="rt" class="h-resizer" title="Drag to resize"></div>
+    <div id="slide-outer">
+      <div id="slide"></div>
+      <div id="track"><div id="fill"></div></div>
+      <button id="c-prev" class="nav" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button id="c-next" class="nav" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+    <div id="rb" class="h-resizer" title="Drag to resize"></div>
+    <nav id="foot" aria-label="Webinar sections"><span class="eyebrow">From idea to production</span><div id="path"></div></nav>
+  </main>
+</div>
+
+<div id="demo" class="cover" role="dialog" aria-label="Product demo"><div class="window"><div class="bar"><span id="demo-title">Service Automation: from email to dispatch</span><button id="demo-x" aria-label="Close demo">×</button></div><iframe id="demo-frame" title="Demo or sample" src="about:blank"></iframe></div></div>
+<div id="remote" class="cover" role="dialog" aria-label="Presenter remote"><div class="window"><div class="bar"><span>Presenter remote (preview only: your audience would see this)</span><button id="remote-x" aria-label="Close remote">×</button></div><iframe id="remote-frame" title="Presenter remote" src="about:blank"></iframe></div></div>
+
+<script src="slides.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), S = DECK.slides, N = S.length;
+  const KEY = 'foundryWebinarState', LAY = 'foundryWebinarLayout', HH = 58, FH = 104;
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const saved = load(KEY), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const st = { index: clamp(saved.index | 0, 0, N - 1), auto: false, speed: clamp(saved.speed || 15, 5, 30), demo: '', step: 0, steps: 0 };
+  let lay = load(LAY), elapsed = 0, remoteWin = null, shown = -1;
+
+  /* talk to the remote two ways: a shared channel, and directly to the window this page opened */
+  let bc = null; try { bc = new BroadcastChannel('foundry-webinar-v1'); } catch (e) {}
+  const tell = () => { const m = { type: 'state', ...st }; if (bc) bc.postMessage(m); if (remoteWin && !remoteWin.closed) remoteWin.postMessage(m, '*'); };
+
+  const root = $('slide').attachShadow({ mode: 'open' });
+  function draw() {
+    if (shown !== st.index) { root.innerHTML = `<style>${DECK.css}</style><div class="in">${S[st.index].html}</div>`; shown = st.index; }
+    const sec = S[st.index].sec;
+    document.querySelectorAll('.chip').forEach((c, i) => { c.classList.toggle('on', i + 1 === sec); c.classList.toggle('done', i + 1 < sec); i + 1 === sec ? c.setAttribute('aria-current', 'step') : c.removeAttribute('aria-current'); });
+    $('c-prev').disabled = st.index === 0; $('c-next').disabled = st.index === N - 1;
+    bar(); save(KEY, { index: st.index, speed: st.speed }); tell();
+  }
+  const bar = () => $('fill').style.width = (st.auto ? elapsed / st.speed : st.index / (N - 1)) * 100 + '%';
+  const go = i => { st.index = clamp(i, 0, N - 1); elapsed = 0; draw(); };
+
+  $('path').innerHTML = DECK.sections.map((t, i) => `<button class="chip" data-i="${S.findIndex(s => s.sec === i + 1)}"><span class="n">${i + 1}</span><span class="t">${t}</span></button>`).join('');
+  $('path').onclick = e => { const c = e.target.closest('.chip'); if (c) go(+c.dataset.i); };
+
+  function defaults() { return { head: HH, foot: FH }; }
+  function layout() {
+    const d = defaults(), hh = clamp(lay.head || d.head, 34, innerHeight * .3), fh = clamp(lay.foot || d.foot, 56, innerHeight * .4);
+    $('top').style.cssText = `height:${hh}px;font-size:${16 * hh / HH}px`; $('foot').style.cssText = `height:${fh}px;font-size:${16 * fh / FH}px`;
+    $('rt').style.top = hh - 5 + 'px'; $('rb').style.top = innerHeight - fh - 5 + 'px';
+    const o = $('slide-outer'), w = o.clientWidth, h = o.clientHeight, pad = w <= 700 ? 8 : 20, side = w <= 700 ? 8 : 72, k = Math.min((w - side * 2) / 1920, (h - pad * 2) / 1080);
+    $('slide').style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`;
+  }
+  function drag(el, move, key) {
+    let on = false; const frames = v => document.querySelectorAll('iframe').forEach(f => f.style.pointerEvents = v);
+    el.onpointerdown = e => { on = true; el.setPointerCapture(e.pointerId); frames('none'); e.preventDefault(); };
+    el.onpointermove = e => { if (on) { lay[key] = move(e); layout(); } };
+    el.onpointerup = el.onpointercancel = () => { if (on) { on = false; frames(''); save(LAY, lay); } };
+    el.ondblclick = () => { delete lay[key]; layout(); save(LAY, lay); };
+  }
+  drag($('rt'), e => e.clientY, 'head'); drag($('rb'), e => innerHeight - e.clientY, 'foot');
+
+  const inner = (f, m) => $(f).contentWindow && $(f).contentWindow.postMessage(m, '*');
+  const NAMES = { dispatch: 'Service Automation: from email to dispatch', phone: 'Service Automation: the technician’s phone', clinics: 'Service Automation: the healthcare version', audit: 'Service Automation: the audit trail', agree: 'Samples: requirements and UI mockups', design: 'Samples: architecture and design', build: 'Samples: working model', prove: 'Samples: testing and handover' }, SAMPLE = /^(agree|design|build|prove)\b/;
+  function demo(name) {
+    const [base] = String(name || '').split('/'); if (name && !Object.hasOwn(NAMES, base)) return;
+    st.demo = name; st.step = 0; st.steps = 0; $('demo').classList.toggle('open', !!name);
+    if (name) { $('demo-title').textContent = NAMES[base]; $('demo-frame').contentWindow.location.replace(new URL((SAMPLE.test(base) ? 'samples' : 'demo') + '/index.html#' + name, location.href).href); }
+    else { $('demo-frame').contentWindow.location.replace('about:blank'); window.focus(); }
+    if (root.activeElement) root.activeElement.blur(); if (document.activeElement) document.activeElement.blur(); tell();
+  }
+  /* buttons on the slides open their demo over the slide */
+  root.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) demo(b.dataset.demo); });
+  const slideDemo = () => { const b = root.querySelector('[data-demo]'); return b ? b.dataset.demo : 'dispatch'; };
+  function openRemote() {
+    remoteWin = window.open('admin.html', 'foundry-remote', 'width=760,height=940');
+    if (!remoteWin) { $('remote').classList.add('open'); $('remote-frame').src = 'admin.html'; }
+  }
+  const full = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
+
+  const act = {
+    prev: () => st.demo ? inner('demo-frame', { demo: 'prev' }) : go(st.index - 1),
+    next: () => st.demo ? inner('demo-frame', { demo: 'next' }) : go(st.index + 1),
+    goto: n => { if (st.demo) demo(''); go(n); },
+    auto: () => { st.auto = !st.auto; elapsed = 0; draw(); },
+    speed: n => { st.speed = clamp(+n || 15, 5, 30); elapsed = 0; draw(); },
+    demo: () => demo(st.demo ? '' : slideDemo()), open: n => demo(n), close: () => demo(''),
+    down: () => inner('demo-frame', { demo: 'down' }), up: () => inner('demo-frame', { demo: 'up' })
+  };
+  function hear(d) {
+    if (!d) return;
+    if (d.type === 'hello') tell();
+    if (d.type === 'command' && Object.hasOwn(act, d.action)) act[d.action](d.value);
+  }
+  if (bc) bc.onmessage = e => hear(e.data);
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (e.source === $('demo-frame').contentWindow) { if (d.demoStep !== undefined) { st.step = d.demoStep; st.steps = d.of; tell(); } if (d.demoDone) demo(''); else if (d.openDemo) demo(d.openDemo); else if (d.key) keys(d.key); }
+    else if (remoteWin && e.source === remoteWin) hear(d);
+  });
+  function keys(k) {
+    const m = { ArrowRight: 'next', PageDown: 'next', ' ': 'next', ArrowLeft: 'prev', PageUp: 'prev', d: 'demo' }[k.length === 1 ? k.toLowerCase() : k];
+    if (st.demo && SAMPLE.test(st.demo) && /^Arrow(Up|Down)$/.test(k)) act[k.slice(5).toLowerCase()](); else if (m) act[m](); else if (k === 'Home') act.goto(0); else if (k === 'End') act.goto(N - 1);
+    else if (k === 'Escape') { if (st.demo) demo(''); $('remote').classList.remove('open'); }
+    else if (k === 'R') openRemote(); else if (k === 'f') full(); else return false;
+    return true;
+  }
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const at = e.composedPath()[0]; if (e.key === ' ' && at.closest && at.closest('button')) return; if (keys(e.key)) e.preventDefault(); });
+  $('c-prev').onclick = act.prev; $('c-next').onclick = act.next; $('c-home').onclick = e => { act.goto(0); e.currentTarget.blur(); }; $('c-full').onclick = full;
+  /* the full screen button goes away once the page fills the screen */
+  const wide = matchMedia('(display-mode: fullscreen)'), showFull = () => { $('c-full').hidden = !document.fullscreenEnabled || !!document.fullscreenElement || wide.matches; layout(); };
+  document.addEventListener('fullscreenchange', showFull); wide.addEventListener('change', showFull); showFull();
+  $('demo-x').onclick = () => demo(''); $('demo').onclick = e => { if (e.target === $('demo')) demo(''); }; $('remote-x').onclick = () => { $('remote').classList.remove('open'); $('remote-frame').src = 'about:blank'; };
+  setInterval(() => { if (!st.auto || st.demo) return; elapsed += .1; if (elapsed >= st.speed) { st.index = (st.index + 1) % N; elapsed = 0; draw(); } else bar(); }, 100);
+  addEventListener('resize', layout); layout(); draw();
+}
+</script>
+</body>
+</html>

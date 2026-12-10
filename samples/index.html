@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Samples</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400..800&display=swap">
+<style>
+  @font-face { font-family: 'Nunito Sans'; src: url(../fonts/nunito-sans.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+  :root { color-scheme: light; --red: #B70D1A; --ink: #1A1A1A; --soft: #F3E8E8; --line: #E3D6D6; font-size: clamp(15px, 1.15vw, 22px); }
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; } body { display: flex; background: var(--soft); color: var(--ink); font-family: 'Nunito Sans', system-ui, sans-serif; line-height: 1.5; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; } :focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+  nav { flex: none; width: 17rem; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow: auto; }
+  nav header { padding: 1.4rem 1.3rem 1rem; } nav header b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.2; } nav header span { color: #595353; }
+  nav button { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: #fff; padding: .85rem 1.3rem; } nav button b, nav button span { display: block; line-height: 1.35; } nav button span { font-size: .85rem; color: #595353; margin-top: .15rem; }
+  nav button:hover { background: var(--soft); } nav button[aria-current] { background: var(--red); color: #fff; } nav button[aria-current] span { color: #fff; }
+  #side { margin-top: auto; padding: 1rem 1.3rem; display: flex; gap: .6rem; border-top: 1px solid var(--line); } #side button { width: auto; flex: 1; min-height: 46px; padding: 0 .6rem; border: 1px solid #CDBDBD; text-align: center; font-weight: 700; } #side #next { background: var(--red); border-color: var(--red); color: #fff; flex: 1.5; } #side button:disabled { opacity: .4; cursor: default; }
+  main { flex: 1; min-width: 0; overflow: auto; padding: 1.6rem 2rem 3rem; scroll-behavior: smooth; } main:focus { outline: none; }
+  article { max-width: 62rem; margin: 0 auto; background: #fff; border: 1px solid #CDBDBD; padding: 2.4rem 3rem 2rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 800; margin: 0; text-wrap: balance; overflow-wrap: anywhere; } .dm { color: #595353; margin: .5rem 0 1.6rem; padding-bottom: 1rem; border-bottom: 2px solid var(--red); }
+  h2 { font-size: 1.4rem; line-height: 1.25; margin: 1.9rem 0 .6rem; color: var(--red); } h3 { font-size: 1.12rem; line-height: 1.3; margin: 1.3rem 0 .4rem; } p { margin: 0 0 .8rem; } li { margin-bottom: .45rem; } ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+  ul.box { list-style: none; padding-left: 0; } ul.box li { position: relative; padding-left: 1.8rem; } ul.box li::before { content: ''; position: absolute; left: 0; top: .28em; width: .95rem; height: .95rem; border: 2px solid var(--red); }
+  table { width: 100%; border-collapse: collapse; margin: .4rem 0 1.2rem; } th { background: var(--red); color: #fff; text-align: left; padding: .5rem .8rem; } td:first-child { min-width: 4rem; } td { border-bottom: 1px solid var(--line); padding: .6rem .8rem; vertical-align: top; }
+  mark { background: #FBDADA; color: inherit; padding: .05em .2em; } .meta, .cut, footer { color: #595353; } .meta { font-size: .9rem; } .cut { margin: .6rem 0; } .lead { font-size: 1.2rem; font-weight: 700; } footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: .9rem; font-size: .9rem; } footer:empty { display: none; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .5rem 0 1rem; } .flow span { background: var(--soft); padding: .4rem .75rem; } .flow .hi { background: var(--red); color: #fff; font-weight: 700; } .flow i { color: #E02020; font-style: normal; }
+  article > div > img { display: block; width: 100%; border: 1px solid #CDBDBD; margin-bottom: 1.4rem; } .big { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1rem; } .big b { font-size: 5rem; line-height: 1; font-weight: 800; color: var(--red); } .big span { font-size: 1.3rem; }
+  .demos { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 1.2rem; align-items: start; } .demos button { text-align: left; border: 1px solid #CDBDBD; background: #fff; padding: 0 0 1rem; } .demos button:hover { border-color: var(--red); } .demos img { width: 100%; height: 14rem; object-fit: cover; object-position: top left; display: block; border-bottom: 1px solid var(--line); } .demos b, .demos span { display: block; padding: 0 1rem; } .demos b { margin-top: .8rem; color: var(--red); }
+  @media (max-width: 760px) { body { flex-direction: column; } nav { width: auto; max-height: 44vh; border-right: 0; } nav button span, nav header span { display: none; } nav header { padding: .8rem 1rem .5rem; } nav button { padding: .55rem 1rem; } main { padding: .8rem; } article { padding: 1.2rem; } .demos { grid-template-columns: 1fr; } table { display: block; overflow-x: auto; } }
+  @media (prefers-reduced-motion: reduce) { main { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<nav aria-label="Samples"><header><b id="dn"></b><span id="ds"></span></header><div id="list"></div><div id="side"><button id="prev">Back</button><button id="next">Next</button></div></nav>
+<main id="m" tabindex="-1"><article><h1 id="t"></h1><p class="dm" id="d"></p><div id="c"></div><footer id="f"></footer></article></main>
+<script src="samples.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id); let set, docs, i;
+  const up = m => parent.postMessage(m, '*');
+  function draw() {
+    const x = docs[i]; $('t').innerHTML = x.title; $('d').innerHTML = x.meta; $('c').innerHTML = x.html; $('f').textContent = x.src; $('m').scrollTo({ top: 0, behavior: 'instant' });
+    [...$('list').children].forEach((b, n) => n === i ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('prev').disabled = i === 0; $('next').textContent = i === docs.length - 1 ? 'Back to the slide' : 'Next'; $('m').focus({ preventScroll: true }); up({ demoStep: i, of: docs.length });
+  }
+  function open() {
+    const [a, b] = location.hash.slice(1).split('/'); set = SETS[Object.hasOwn(SETS, a) ? a : 'agree']; docs = set.docs; i = Math.max(0, docs.findIndex(x => x.id === b));
+    $('dn').textContent = set.name; $('ds').textContent = set.sub; $('list').innerHTML = docs.map((x, n) => `<button data-n="${n}"><b>${x.nav}</b><span>${x.what}</span></button>`).join(''); draw();
+  }
+  const next = () => { if (i === docs.length - 1) return up({ demoDone: true }); i++; draw(); }, prev = () => { if (i) { i--; draw(); } };
+  const roll = k => $('m').scrollBy({ top: k * $('m').clientHeight * .7 });
+  $('list').onclick = e => { const b = e.target.closest('button'); if (b) { i = +b.dataset.n; draw(); } }; $('next').onclick = next; $('prev').onclick = prev;
+  $('c').onclick = e => { const b = e.target.closest('[data-open]'); if (b) up({ openDemo: b.dataset.open }); };
+  addEventListener('message', e => { if (e.source !== parent) return; const d = (e.data || {}).demo; if (d === 'next') next(); if (d === 'prev') prev(); if (d === 'down') roll(1); if (d === 'up') roll(-1); });
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^(Arrow(Left|Right)|Page(Up|Down)|Escape|d|f)$/.test(e.key)) { e.preventDefault(); up({ key: e.key }); } });
+  addEventListener('hashchange', open); open();
+}
+</script>
+</body>
+</html>

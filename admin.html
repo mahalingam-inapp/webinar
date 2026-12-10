@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundry webinar remote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400..800&display=swap">
+<style>
+  @font-face { font-family: 'Nunito Sans'; src: url(fonts/nunito-sans.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+  :root { color-scheme: light; --red: #B70D1A; --ink: #1A1A1A; --mute: #595353; --line: #E3D6D6; }
+  * { box-sizing: border-box; min-width: 0; } body { margin: 0; background: #F3E8E8; color: var(--ink); font: 16px/1.5 'Nunito Sans', system-ui, sans-serif; }
+  button, a.b { font: 600 15px 'Nunito Sans', sans-serif; cursor: pointer; min-height: 46px; border-radius: 10px; border: 1px solid #CDBDBD; background: #fff; color: var(--ink); padding: 0 16px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  button:hover, a.b:hover { border-color: var(--red); } .on, .main { background: var(--red) !important; border-color: var(--red); color: #fff !important; } button:disabled { opacity: .45; cursor: default; } :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  #shell { max-width: 980px; margin: 0 auto; padding: clamp(12px, 3vw, 24px); display: grid; gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; } .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .sp { justify-content: space-between; }
+  h1 { font: 600 24px 'Nunito Sans', sans-serif; margin: 0; } h2 { font: 600 16px 'Nunito Sans', sans-serif; margin: 0; } .mute { color: var(--mute); font-size: 14px; }
+  #dot { width: 9px; height: 9px; border-radius: 50%; background: #B9AAA5; } #dot.ok { background: #16803C; }
+  #pair { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; } .thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: #FBF9F7; } .thumb > div { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
+  #move { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; position: sticky; top: 0; z-index: 5; background: #F3E8E8; padding: 6px 0; } #move button { min-height: 58px; font-size: 18px; }
+  #clock { font: 600 40px/1 'Nunito Sans', sans-serif; font-variant-numeric: tabular-nums; } #notes { font-size: 19px; line-height: 1.6; max-width: 68ch; } #notes p { margin: 0 0 14px; } #cue { background: #F3E8E8; padding: 12px 16px; margin-bottom: 16px; } #cue:empty { display: none; } #cue ol, #cue p { margin: 4px 0 0; } #cue ol { padding-left: 22px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; } .go { display: block; text-align: left; padding: 6px; min-height: 0; font-size: 13px; line-height: 1.3; } .go .thumb { margin-bottom: 6px; } .go.cur { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+  input[type=range] { width: 100%; accent-color: var(--red); height: 28px; }
+  @media (max-width: 560px) { #pair { grid-template-columns: 1fr; } #nextbox { display: none; } #notes { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div id="shell">
+  <div class="row sp"><div><h1>Show control</h1><div class="mute">InApp Foundry webinar: slides, demo and notes</div></div><div class="row card" style="padding:8px 14px;border-radius:99px"><span id="dot"></span><b id="link" style="font-size:14px">Waiting for the display</b></div></div>
+  <div id="pair"><div><div class="mute" id="now">Now showing</div><div class="thumb" id="cur"></div></div><div id="nextbox"><div class="mute" id="upl">Next</div><div class="thumb" id="up"></div></div></div>
+  <div id="move"><button data-a="prev">‹ Back</button><button data-a="next" class="main" id="nx">Next ›</button></div>
+  <div class="card row sp"><div><div class="mute">Time elapsed</div><div id="clock">0:00</div></div><div style="flex:1 1 200px"><div class="mute">Plan for this slide</div><b id="plan"></b><div id="pace" class="mute"></div></div><div class="row"><button id="run">Start timer</button><button id="zero">Reset</button></div></div>
+  <div class="card"><h2 style="margin-bottom:12px">Speaker notes</h2><div id="cue"></div><div id="notes"></div></div>
+  <div class="card"><div class="row sp"><h2>Demos</h2><span class="mute" id="ds"></span></div><div class="row" style="margin-top:12px"><button data-d="dispatch">Dispatch</button><button data-d="phone">Technician’s phone</button><button data-d="clinics">Healthcare version</button><button data-d="audit">Audit trail</button><button data-a="close" id="dx">Close demo</button></div><p class="mute" style="margin:10px 0 0">These open over the slide, the same as the buttons on slides 16 and 17. While one is open, Back and Next move through its steps, and Next on the last step returns to the slide.</p><p class="mute" style="margin:10px 0 0">To use the real app instead, <a href="http://localhost/sign-in" target="_blank" rel="noopener" style="color:var(--red)">open it in its own tab</a> and share that tab.</p></div>
+  <div class="card"><h2>Samples</h2><div class="row" style="margin-top:12px"><button data-d="agree">Requirements</button><button data-d="design">Architecture</button><button data-d="build">Development</button><button data-d="prove">Testing</button><button data-a="up" class="sc">Scroll up</button><button data-a="down" class="sc">Scroll down</button></div><p class="mute" style="margin:10px 0 0">The same samples as the buttons on slides 12 to 17. While one is open, Back and Next move between the samples in that group.</p></div>
+  <div class="card"><h2>Jump to slide</h2><div id="grid"></div></div>
+  <div class="card"><div class="row sp"><h2>Autoplay, for before you start</h2><b id="sv"></b></div><input id="sp" type="range" min="5" max="30" step="1" aria-label="Seconds per slide"><button data-a="auto" id="au">Start autoplay</button></div>
+</div>
+<script src="slides.js"></script><script src="notes.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), S = DECK.slides, N = S.length, KEY = 'foundryWebinarTimer'; let k = { index: 0, speed: 15 }, synced = false;
+  let bc = null; try { bc = new BroadcastChannel('foundry-webinar-v1'); } catch (e) {}
+  const host = window.opener, seen = m => { if (m && m.type === 'state') { k = m; synced = true; draw(); } };
+  const send = m => { if (host && !host.closed) host.postMessage(m, '*'); else if (bc) bc.postMessage(m); };
+  if (bc) bc.onmessage = e => seen(e.data); addEventListener('message', e => { if (host && e.source === host) seen(e.data); });
+  const cmd = (action, value) => send({ type: 'command', action, value });
+
+  function thumb(el, i) { el.innerHTML = ''; if (!S[i]) return; const d = document.createElement('div'); d.inert = true; d.attachShadow({ mode: 'open' }).innerHTML = `<style>${DECK.css}</style>${S[i].html}`; el.append(d); fit(el); }
+  const fit = el => { if (el.firstChild) el.firstChild.style.transform = `scale(${el.clientWidth / 1920})`; };
+  $('grid').innerHTML = S.map((s, i) => `<button class="go" data-i="${i}"><div class="thumb"></div>${i + 1}. ${s.title}</button>`).join('');
+  const gos = [...document.querySelectorAll('.go')]; gos.forEach((g, i) => { thumb(g.firstChild, i); g.onclick = () => cmd('goto', i); });
+  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target))); document.querySelectorAll('.thumb').forEach(t => ro.observe(t));
+
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  let t = { base: 0, from: null }; try { t = JSON.parse(localStorage.getItem(KEY)) || t; } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) {} }, time = () => t.base + (t.from ? (Date.now() - t.from) / 1000 : 0);
+  function tick() {
+    const s = time(), n = NOTES[k.index]; $('clock').textContent = mmss(s); $('run').textContent = t.from ? 'Pause timer' : s ? 'Resume timer' : 'Start timer';
+    $('plan').textContent = n.end > n.start ? `${mmss(n.start)} to ${mmss(n.end)}` : `Break slide, at ${mmss(n.start)}`; const late = s - n.end, early = n.start - s;
+    $('pace').textContent = !s ? 'Start the timer when you begin' : late > 20 ? `Running ${mmss(late)} behind` : early > 20 ? `Running ${mmss(early)} ahead` : 'On time';
+  }
+  $('run').onclick = () => { t = t.from ? { base: time(), from: null } : { base: t.base, from: Date.now() }; keep(); tick(); }; $('zero').onclick = () => { t = { base: 0, from: null }; keep(); tick(); }; setInterval(tick, 500);
+
+  let last = -1;
+  function draw() {
+    const i = k.index;
+    if (last !== i) { thumb($('cur'), i); thumb($('up'), i + 1); $('notes').innerHTML = NOTES[i].html; $('cue').innerHTML = NOTES[i].cue; gos.forEach((g, n) => g.classList.toggle('cur', n === i)); last = i; }
+    $('now').textContent = `Now showing: ${i + 1} of ${N}`; $('upl').textContent = i + 1 < N ? 'Next' : 'Last slide';
+    $('dot').classList.toggle('ok', synced); $('link').textContent = synced ? 'Connected to the display' : 'Waiting for the display';
+    $('nx').textContent = !k.demo ? 'Next ›' : k.steps && k.step + 1 >= k.steps ? 'Back to the slide ›' : /^(agree|design|build|prove)\b/.test(k.demo) ? 'Next document ›' : 'Next demo step ›'; document.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === String(k.demo || '').split('/')[0])); $('dx').disabled = !k.demo; document.querySelectorAll('.sc').forEach(b => b.disabled = !/^(agree|design|build|prove)\b/.test(k.demo || '')); $('ds').textContent = k.demo ? `Step ${k.step + 1} of ${k.steps || '…'}` : 'None open';
+    $('au').textContent = k.auto ? 'Stop autoplay' : 'Start autoplay'; $('sv').textContent = k.speed + ' seconds a slide'; $('sp').value = k.speed; tick();
+  }
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => cmd(b.dataset.a)); document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => cmd('open', b.dataset.d)); $('sp').oninput = e => cmd('speed', +e.target.value);
+  addEventListener('keydown', e => { if (e.target.matches('input') || e.ctrlKey || e.metaKey) return; const a = { ArrowRight: 'next', PageDown: 'next', ArrowLeft: 'prev', PageUp: 'prev' }[e.key]; if (a) { e.preventDefault(); cmd(a); } });
+  draw(); send({ type: 'hello' }); const knock = setInterval(() => synced ? clearInterval(knock) : send({ type: 'hello' }), 1000);
+}
+</script>
+</body>
+</html>
